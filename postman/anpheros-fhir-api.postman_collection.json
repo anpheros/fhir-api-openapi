@@ -161,7 +161,7 @@
               "variable": [],
               "query": []
             },
-            "description": "Recepția clinicii scrie emailul persoanei; persoana aprobă în aplicația ei. Doar clienți confidențiali."
+            "description": "Recepția clinicii scrie emailul persoanei; persoana aprobă în aplicația ei. Doar clienți confidențiali.\n`specialty` (opțional, coduri separate prin spațiu, vezi GET /v1/specialties): accesul e limitat la ele."
           }
         }
       ]
@@ -226,6 +226,54 @@
               ]
             },
             "description": "CodeSystem/$lookup (Anpheros symptom concepts)"
+          }
+        },
+        {
+          "name": "ConceptMap/$translate: ICD-10 → ICD-11 (official mapping tables)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/R4/ConceptMap/$translate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fhir",
+                "R4",
+                "ConceptMap",
+                "$translate"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "system",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "target",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "targetsystem",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "displayLanguage",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "ConceptMap/$translate: ICD-10 → ICD-11 (official mapping tables)"
           }
         },
         {
@@ -1479,7 +1527,12 @@
           "name": "Build an AI-ready, provenance-labelled context for a patient",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v1/context",
               "host": [
@@ -1492,7 +1545,32 @@
               "variable": [],
               "query": []
             },
-            "description": "Build an AI-ready, provenance-labelled context for a patient"
+            "description": "Build an AI-ready, provenance-labelled context for a patient",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "The methods of the health-pattern engine, with maturity and validation (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patterns/methods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patterns",
+                "methods"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Every method the engine runs (or runs on request), with its version, maturity (`experimental` →\n`internally_validated` → `clinically_reviewed` → `production_approved`), whether its findings may be shown to the\nperson (`patient_facing`) or notify (`notify`), inputs, minimums, assumptions, threshold source, false-positive risks,\nlimitations and the committed validation report. No patient data; any credential."
           }
         },
         {
@@ -1540,7 +1618,150 @@
                 }
               ]
             },
-            "description": "Trends, deviations from the person's usual level and symptom recurrence, each with its period, supporting\nresources, method version and limitations. Derived by fixed statistical rules: not diagnoses, not causes."
+            "description": "Trends, deviations from the person's usual level and symptom recurrence, each with its period, supporting\nresources, method version and limitations. Derived by fixed statistical rules: not diagnoses, not causes.\nComputed now, from a single look: each finding carries `shown`, true only when the stored finding with the same key\n(`/patterns/current`) is shown under the display rule with the same method version; text for the person uses only\nfindings with `shown` and `method.patient_facing` true."
+          }
+        },
+        {
+          "name": "Stored health-pattern findings, refreshed in the background (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/:patient_id/patterns/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                ":patient_id",
+                "patterns",
+                "current"
+              ],
+              "variable": [
+                {
+                  "key": "patient_id",
+                  "value": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "types",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "supported_only",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "include",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The findings the engine keeps for this record under the person's `anpheros/patterns` feature consent, each with a\nstable `finding_key`, plus the last run and whether it is stale. Not diagnoses, not causes."
+          }
+        },
+        {
+          "name": "History of a stored health-pattern finding (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/:patient_id/patterns/:finding_key/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                ":patient_id",
+                "patterns",
+                ":finding_key",
+                "history"
+              ],
+              "variable": [
+                {
+                  "key": "patient_id",
+                  "value": ""
+                },
+                {
+                  "key": "finding_key",
+                  "value": ""
+                }
+              ],
+              "query": []
+            },
+            "description": "When the finding appeared, gained or lost statistical support, and went: one event per change, oldest first."
+          }
+        },
+        {
+          "name": "The person's feedback on a stored health-pattern finding (beta)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/:patient_id/patterns/:finding_key/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                ":patient_id",
+                "patterns",
+                ":finding_key",
+                "feedback"
+              ],
+              "variable": [
+                {
+                  "key": "patient_id",
+                  "value": ""
+                },
+                {
+                  "key": "finding_key",
+                  "value": ""
+                }
+              ],
+              "query": []
+            },
+            "description": "`matches`, `does_not_match`, `unsure` or `more_info`, with an optional note (at most 500 characters). Kept apart from\nthe record: never written to FHIR and never used to change thresholds. Counts toward the per-record rate limit of\nthe pattern routes."
+          }
+        },
+        {
+          "name": "Published research on a stored health-pattern finding (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/patients/:patient_id/patterns/:finding_key/research",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "patients",
+                ":patient_id",
+                "patterns",
+                ":finding_key",
+                "research"
+              ],
+              "variable": [
+                {
+                  "key": "patient_id",
+                  "value": ""
+                },
+                {
+                  "key": "finding_key",
+                  "value": ""
+                }
+              ],
+              "query": []
+            },
+            "description": "Whether published research in the Anpheros research library has looked at the relationship a stored finding\ndescribes: `investigated` (with counts per study design and the strongest design) or `not_adequately_investigated`\n(with what is missing), each record with its citation, design limits and status. While the library holds nothing\nfor the finding's concepts (it is still being built), `available` is false with `finding.library_not_populated`. Same gate as the stored findings\n(the person's `anpheros/patterns` consent, the trusted project only). Built from the finding's concept codes over the\nlocal library only: nothing about the person is sent anywhere. Research describes groups of people, not this person:\nno diagnosis, no cause, no treatment advice; \"supports\" / \"contradicts\" come only from human reviewers."
           }
         },
         {
@@ -1583,7 +1804,7 @@
                 }
               ]
             },
-            "description": "Recomputed for the same window; when the record changed, the finding gets a new id and this one answers 404."
+            "description": "Recomputed for the same window; when the record changed, the finding gets a new id and this one answers 404.\n`shown` as in the list (a single look; true only when the stored finding with the same key is shown)."
           }
         },
         {
@@ -1719,6 +1940,90 @@
               "query": []
             },
             "description": "Daily medians of the second period against the first (Mann–Whitney, or a seeded permutation test with repeated\nvalues). One test only: q = p. The periods must not overlap and each may span at most 730 days."
+          }
+        },
+        {
+          "name": "Search the research library (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/research/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "research",
+                "records"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "concept",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "evidence_class",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "exclude_status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Publications, preprints and trial registrations in the Anpheros research library, filled in batch from Europe\nPMC, PubMed and ClinicalTrials.gov through their official APIs. The library is still being built (beta): batch\ningestion is off until it is enabled, so it may hold few or no records yet. Each record has its identifiers, citation, licence\n(an abstract only where the licence allows reuse), evidence class with the rule that set it, and status. Retracted\nand withdrawn records are returned only with their status and notice. Ordered by study design, status, year: no\nscore. Catalogue data, no patient data; 120 requests a minute per credential."
+          }
+        },
+        {
+          "name": "One record of the research library (beta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/research/records/:record_id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "research",
+                "records",
+                ":record_id"
+              ],
+              "variable": [
+                {
+                  "key": "record_id",
+                  "value": ""
+                }
+              ],
+              "query": []
+            },
+            "description": "The record with its structured study details as the sources give them, the catalogue concepts it is indexed\nunder (with how each mapping was made) and its status history (retraction, correction, expression of concern,\nnewer version, withdrawal), each change with the notice that set it."
           }
         },
         {
@@ -1865,6 +2170,65 @@
               ]
             },
             "description": "Public, no API key needed (60 searches a minute and 2,000 a day per IP without a key). Full-text search with synonyms over the public catalog. Ordered by how the text matched (exact name, start of\na name, every word, part of a word), then alphabetically: no popularity, score or recommendation. General\ninformation only: Anpheros does not diagnose and does not recommend treatment."
+          }
+        },
+        {
+          "name": "Is a condition rare? (Orphanet, prevalence below 1 in 2,000)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/search/rare",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "search",
+                "rare"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "icd10",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Public, no API key needed. Rare diseases in the EU sense (prevalence below 1 in 2,000) from Orphanet, by ICD-10 code,\nso that an app can avoid showing a rare condition in an anonymous group, where it could identify a person. With\n`icd10`, one answer; without it, every rare ICD-10 code. Source: Orphanet (Orphadata, CC BY 4.0)."
+          }
+        },
+        {
+          "name": "Popular and trending searches last week (anonymous, at least 20 people per term)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/search/popular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "search",
+                "popular"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Public, no API key needed. The catalog terms that the most different people looked up on Anpheros Search in the\nlast full week (Monday–Sunday, UTC), and the ones that rose the most compared with the week before. Anonymous\naggregates only: a term appears only when at least 20 different people looked it up, counts are ranges, sensitive\ntopics (mental health, pregnancy, HIV, sexually transmitted infections…) never appear, and no search text, IP or\naccount is kept."
           }
         },
         {
@@ -2275,6 +2639,53 @@
           }
         },
         {
+          "name": "Crisis lines to show a person at once (no authentication)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/safety/crisis-resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "safety",
+                "crisis-resources"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Crisis lines to show a person at once (no authentication)"
+          }
+        },
+        {
+          "name": "Medical specialties used to group a record (SNOMED CT practice settings)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/specialties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "specialties"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "Medical specialties used to group a record (SNOMED CT practice settings)"
+          }
+        },
+        {
           "name": "Register a webhook endpoint (the secret is shown once)",
           "request": {
             "method": "POST",
@@ -2583,6 +2994,199 @@
             },
             "description": "Send a delivery again now"
           }
+        },
+        {
+          "name": "Sandbox: access requests waiting for a simulated person",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sandbox/access-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "access-requests"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Sandbox: access requests waiting for a simulated person"
+          }
+        },
+        {
+          "name": "Sandbox: approve as the synthetic person",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sandbox/access-requests/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "access-requests",
+                "approve"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "The synthetic person approves: the next poll of /oauth/token returns tokens and `consent.granted` goes out.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auth_req_id\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sandbox: refuse as the synthetic person",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sandbox/access-requests/deny",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "access-requests",
+                "deny"
+              ],
+              "variable": [],
+              "query": []
+            },
+            "description": "The synthetic person refuses: the next poll of /oauth/token returns `access_denied`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auth_req_id\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Translate one ICD-10 code to ICD-11 (with an API key)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/icd/10-to-11/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "icd",
+                "10-to-11",
+                ":code"
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Translate one ICD-10 code to ICD-11 (with an API key)"
+          }
+        },
+        {
+          "name": "Search ICD-11 MMS by code or words, in the official translations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/icd/11/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "icd",
+                "11",
+                "search"
+              ],
+              "variable": [],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Search ICD-11 MMS by code or words, in the official translations"
+          }
+        },
+        {
+          "name": "One ICD-11 MMS code: title in the official translations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/icd/11/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "icd",
+                "11",
+                ":code"
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "One ICD-11 MMS code: title in the official translations"
+          }
         }
       ]
     },
@@ -2621,6 +3225,37 @@
               "mode": "raw",
               "raw": "{\n  \"recipient\": \"\"\n}"
             }
+          }
+        },
+        {
+          "name": "One document of a SMART Health Link (JWE, short-lived URL from the manifest)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shl/:link_id/file/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shl",
+                ":link_id",
+                "file",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "link_id",
+                  "value": ""
+                },
+                {
+                  "key": "token",
+                  "value": ""
+                }
+              ],
+              "query": []
+            },
+            "description": "One document of a SMART Health Link (JWE, short-lived URL from the manifest)"
           }
         }
       ]

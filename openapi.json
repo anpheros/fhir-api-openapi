@@ -73,7 +73,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 512,
+              "maxLength": 4096,
               "title": "State"
             }
           },
@@ -309,6 +309,199 @@
             "schema": {
               "type": "string",
               "title": "Code"
+            }
+          },
+          {
+            "name": "displayLanguage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 10,
+              "default": "en",
+              "title": "Displaylanguage"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/fhir/R4/ConceptMap/$translate": {
+      "get": {
+        "tags": [
+          "FHIR R4"
+        ],
+        "summary": "ConceptMap/$translate: ICD-10 → ICD-11 (official mapping tables)",
+        "operationId": "conceptmap_translate_fhir_R4_ConceptMap__translate_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 12,
+              "title": "Code"
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "http://hl7.org/fhir/sid/icd-10",
+              "title": "System"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "name": "targetsystem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Targetsystem"
             }
           },
           {
@@ -7074,6 +7267,237 @@
             "description": "Rate limit exceeded; wait `Retry-After` seconds."
           }
         },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "The body of POST /v1/context.",
+                "properties": {
+                  "patient": {
+                    "description": "Patient id (as returned by /v1/patients)",
+                    "title": "Patient",
+                    "type": "string"
+                  },
+                  "task": {
+                    "anyOf": [
+                      {
+                        "maxLength": 500,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What the context is for, in a few words",
+                    "title": "Task"
+                  },
+                  "question": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The person's question; it picks the sections when `needs` is absent",
+                    "title": "Question"
+                  },
+                  "needs": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 40,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Sections to include, for example patterns",
+                    "title": "Needs"
+                  },
+                  "budget_tokens": {
+                    "default": 2000,
+                    "description": "Upper bound of the context size",
+                    "maximum": 8000,
+                    "minimum": 300,
+                    "title": "Budget Tokens",
+                    "type": "integer"
+                  },
+                  "format": {
+                    "default": "structured",
+                    "enum": [
+                      "structured",
+                      "text"
+                    ],
+                    "title": "Format",
+                    "type": "string"
+                  },
+                  "window_days": {
+                    "anyOf": [
+                      {
+                        "maximum": 3650,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "At least this many days back",
+                    "title": "Window Days"
+                  },
+                  "include_experimental_patterns": {
+                    "default": false,
+                    "description": "Also include pattern findings that are not shown to the person: from methods that are not patient-facing yet (method.patient_facing = false) or not shown under the display rule (shown = false; the patterns section is computed now, a single look, and by default keeps only findings whose stored finding with the same key is shown); for developer or clinician tools only, not for text shown to the person",
+                    "title": "Include Experimental Patterns",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "patient"
+                ],
+                "title": "ContextRequest",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/patterns/methods": {
+      "get": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "The methods of the health-pattern engine, with maturity and validation (beta)",
+        "description": "Every method the engine runs (or runs on request), with its version, maturity (`experimental` →\n`internally_validated` → `clinically_reviewed` → `production_approved`), whether its findings may be shown to the\nperson (`patient_facing`) or notify (`notify`), inputs, minimums, assumptions, threshold source, false-positive risks,\nlimitations and the committed validation report. No patient data; any credential.",
+        "operationId": "pattern_methods_v1_patterns_methods_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternMethods"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
         "security": [
           {
             "bearer": []
@@ -7105,7 +7529,7 @@
           "REST v1"
         ],
         "summary": "Health patterns in a patient's record (beta)",
-        "description": "Trends, deviations from the person's usual level and symptom recurrence, each with its period, supporting\nresources, method version and limitations. Derived by fixed statistical rules: not diagnoses, not causes.",
+        "description": "Trends, deviations from the person's usual level and symptom recurrence, each with its period, supporting\nresources, method version and limitations. Derived by fixed statistical rules: not diagnoses, not causes.\nComputed now, from a single look: each finding carries `shown`, true only when the stored finding with the same key\n(`/patterns/current`) is shown under the display rule with the same method version; text for the person uses only\nfindings with `shown` and `method.patient_facing` true.",
         "operationId": "patterns_v1_patients__patient_id__patterns_get",
         "parameters": [
           {
@@ -7305,13 +7729,657 @@
         ]
       }
     },
+    "/v1/patients/{patient_id}/patterns/current": {
+      "get": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "Stored health-pattern findings, refreshed in the background (beta)",
+        "description": "The findings the engine keeps for this record under the person's `anpheros/patterns` feature consent, each with a\nstable `finding_key`, plus the last run and whether it is stale. Not diagnoses, not causes.",
+        "operationId": "patterns_current_v1_patients__patient_id__patterns_current_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated: trend, baseline_deviation, recurrence, association, convergence",
+              "title": "Types"
+            },
+            "description": "Comma-separated: trend, baseline_deviation, recurrence, association, convergence"
+          },
+          {
+            "name": "supported_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only findings with statistical support",
+              "default": false,
+              "title": "Supported Only"
+            },
+            "description": "Only findings with statistical support"
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "events",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`events`: each finding's history",
+              "title": "Include"
+            },
+            "description": "`events`: each finding's history"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredPatterns"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the trusted project the person consented to (use the on-request routes)"
+          },
+          "409": {
+            "description": "`not_computed_yet`: the person consented, the first run has not finished; `queued` says it is waiting"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/patients/{patient_id}/patterns/{finding_key}/history": {
+      "get": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "History of a stored health-pattern finding (beta)",
+        "description": "When the finding appeared, gained or lost statistical support, and went: one event per change, oldest first.",
+        "operationId": "pattern_history_v1_patients__patient_id__patterns__finding_key__history_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "finding_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternHistory"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the trusted project the person gave the anpheros/patterns consent to"
+          },
+          "404": {
+            "description": "No stored finding with this key for this record"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/patients/{patient_id}/patterns/{finding_key}/feedback": {
+      "post": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "The person's feedback on a stored health-pattern finding (beta)",
+        "description": "`matches`, `does_not_match`, `unsure` or `more_info`, with an optional note (at most 500 characters). Kept apart from\nthe record: never written to FHIR and never used to change thresholds. Counts toward the per-record rate limit of\nthe pattern routes.",
+        "operationId": "pattern_feedback_v1_patients__patient_id__patterns__finding_key__feedback_post",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "finding_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternFeedbackOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the trusted project the person gave the anpheros/patterns consent to"
+          },
+          "404": {
+            "description": "No stored finding with this key for this record"
+          },
+          "429": {
+            "description": "Rate limit of the pattern routes for this credential and record"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/patients/{patient_id}/patterns/{finding_key}/research": {
+      "get": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "Published research on a stored health-pattern finding (beta)",
+        "description": "Whether published research in the Anpheros research library has looked at the relationship a stored finding\ndescribes: `investigated` (with counts per study design and the strongest design) or `not_adequately_investigated`\n(with what is missing), each record with its citation, design limits and status. While the library holds nothing\nfor the finding's concepts (it is still being built), `available` is false with `finding.library_not_populated`. Same gate as the stored findings\n(the person's `anpheros/patterns` consent, the trusted project only). Built from the finding's concept codes over the\nlocal library only: nothing about the person is sent anywhere. Research describes groups of people, not this person:\nno diagnosis, no cause, no treatment advice; \"supports\" / \"contradicts\" come only from human reviewers.",
+        "operationId": "pattern_research_v1_patients__patient_id__patterns__finding_key__research_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "finding_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Finding Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingResearchOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the trusted project the person gave the anpheros/patterns consent to"
+          },
+          "404": {
+            "description": "No current stored finding with this key for this record"
+          },
+          "429": {
+            "description": "Rate limit of the pattern routes for this credential and record"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
     "/v1/patients/{patient_id}/patterns/{finding_id}": {
       "get": {
         "tags": [
           "REST v1"
         ],
         "summary": "One health-pattern finding (beta)",
-        "description": "Recomputed for the same window; when the record changed, the finding gets a new id and this one answers 404.",
+        "description": "Recomputed for the same window; when the record changed, the finding gets a new id and this one answers 404.\n`shown` as in the list (a single look; true only when the stored finding with the same key is shown).",
         "operationId": "pattern_v1_patients__patient_id__patterns__finding_id__get",
         "parameters": [
           {
@@ -8054,6 +9122,403 @@
         ]
       }
     },
+    "/v1/research/records": {
+      "get": {
+        "tags": [
+          "REST v1",
+          "Research"
+        ],
+        "summary": "Search the research library (beta)",
+        "description": "Publications, preprints and trial registrations in the Anpheros research library, filled in batch from Europe\nPMC, PubMed and ClinicalTrials.gov through their official APIs. The library is still being built (beta): batch\ningestion is off until it is enabled, so it may hold few or no records yet. Each record has its identifiers, citation, licence\n(an abstract only where the licence allows reuse), evidence class with the rule that set it, and status. Retracted\nand withdrawn records are returned only with their status and notice. Ordered by study design, status, year: no\nscore. Catalogue data, no patient data; 120 requests a minute per credential.",
+        "operationId": "research_records_v1_research_records_get",
+        "parameters": [
+          {
+            "name": "concept",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 48
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A catalogue id (SYM-…, CON-…, TRT-…) or a code token: kb:, icd10:, con:, trt:, atc: (ATC matches by prefix)",
+              "title": "Concept"
+            },
+            "description": "A catalogue id (SYM-…, CON-…, TRT-…) or a code token: kb:, icd10:, con:, trt:, atc: (ATC matches by prefix)"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Words that must all appear in the title",
+              "title": "Q"
+            },
+            "description": "Words that must all appear in the title"
+          },
+          {
+            "name": "evidence_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "systematic_review, rct, non_randomized_trial, cohort, case_control, other_observational, case_report, guideline, preprint, trial_registration or unknown",
+              "title": "Evidence Class"
+            },
+            "description": "systematic_review, rct, non_randomized_trial, cohort, case_control, other_observational, case_report, guideline, preprint, trial_registration or unknown"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "active, corrected, expression_of_concern, superseded, withdrawn or retracted",
+              "title": "Status"
+            },
+            "description": "active, corrected, expression_of_concern, superseded, withdrawn or retracted"
+          },
+          {
+            "name": "exclude_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 96
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated statuses to leave out server side, e.g. retracted,withdrawn (the total leaves them out too; left_out_by_status counts them)",
+              "title": "Exclude Status"
+            },
+            "description": "Comma-separated statuses to leave out server side, e.g. retracted,withdrawn (the total leaves them out too; left_out_by_status counts them)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchRecordPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/research/records/{record_id}": {
+      "get": {
+        "tags": [
+          "REST v1",
+          "Research"
+        ],
+        "summary": "One record of the research library (beta)",
+        "description": "The record with its structured study details as the sources give them, the catalogue concepts it is indexed\nunder (with how each mapping was made) and its status history (retraction, correction, expression of concern,\nnewer version, withdrawal), each change with the notice that set it.",
+        "operationId": "research_record_v1_research_records__record_id__get",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchRecordOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown record id"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
     "/v1/terminology/symptoms": {
       "get": {
         "tags": [
@@ -8602,6 +10067,245 @@
                 "schema": {
                   "$ref": "#/components/schemas/SearchPage"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/search/rare": {
+      "get": {
+        "tags": [
+          "REST v1",
+          "Anpheros Search"
+        ],
+        "summary": "Is a condition rare? (Orphanet, prevalence below 1 in 2,000)",
+        "description": "Public, no API key needed. Rare diseases in the EU sense (prevalence below 1 in 2,000) from Orphanet, by ICD-10 code,\nso that an app can avoid showing a rare condition in an anonymous group, where it could identify a person. With\n`icd10`, one answer; without it, every rare ICD-10 code. Source: Orphanet (Orphadata, CC BY 4.0).",
+        "operationId": "search_rare_v1_search_rare_get",
+        "parameters": [
+          {
+            "name": "icd10",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "An ICD-10 code, for example Q87.4; without it, the whole list",
+              "title": "Icd10"
+            },
+            "description": "An ICD-10 code, for example Q87.4; without it, the whole list"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/search/popular": {
+      "get": {
+        "tags": [
+          "REST v1",
+          "Anpheros Search"
+        ],
+        "summary": "Popular and trending searches last week (anonymous, at least 20 people per term)",
+        "description": "Public, no API key needed. The catalog terms that the most different people looked up on Anpheros Search in the\nlast full week (Monday–Sunday, UTC), and the ones that rose the most compared with the week before. Anonymous\naggregates only: a term appears only when at least 20 different people looked it up, counts are ranges, sensitive\ntopics (mental health, pregnancy, HIV, sexually transmitted infections…) never appear, and no search text, IP or\naccount is kept.",
+        "operationId": "search_popular_v1_search_popular_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "Language of `display`; English when that language has no published name yet",
+              "default": "en",
+              "title": "Lang"
+            },
+            "description": "Language of `display`; English when that language has no published name yet"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -10494,13 +12198,121 @@
         ]
       }
     },
+    "/v1/safety/crisis-resources": {
+      "get": {
+        "tags": [
+          "Safety"
+        ],
+        "summary": "Crisis lines to show a person at once (no authentication)",
+        "operationId": "get_crisis_resources_v1_safety_crisis_resources_get",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 3166-1 alpha-2 country code",
+              "title": "Country"
+            },
+            "description": "ISO 3166-1 alpha-2 country code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Crisis Resources V1 Safety Crisis Resources Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/specialties": {
+      "get": {
+        "tags": [
+          "REST v1"
+        ],
+        "summary": "Medical specialties used to group a record (SNOMED CT practice settings)",
+        "operationId": "specialties_list_v1_specialties_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          },
+          "403": {
+            "description": "The credential's scope or the patient's consent does not allow this."
+          },
+          "429": {
+            "description": "Rate limit exceeded; wait `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          },
+          {
+            "oauth2": [
+              "patient/*.rs",
+              "patient/Observation.rs",
+              "patient/Observation.rs?category=laboratory",
+              "patient/Condition.rs",
+              "patient/MedicationStatement.rs",
+              "patient/DocumentReference.rs",
+              "patient/AllergyIntolerance.rs",
+              "offline_access",
+              "openid",
+              "fhirUser",
+              "anpheros/patterns"
+            ]
+          }
+        ]
+      }
+    },
     "/oauth/bc-authorize": {
       "post": {
         "tags": [
           "Access requests"
         ],
         "summary": "Ask a person for access to their record (CIBA, poll mode)",
-        "description": "Recepția clinicii scrie emailul persoanei; persoana aprobă în aplicația ei. Doar clienți confidențiali.",
+        "description": "Recepția clinicii scrie emailul persoanei; persoana aprobă în aplicația ei. Doar clienți confidențiali.\n`specialty` (opțional, coduri separate prin spațiu, vezi GET /v1/specialties): accesul e limitat la ele.",
         "operationId": "bc_authorize_oauth_bc_authorize_post",
         "requestBody": {
           "content": {
@@ -10566,6 +12378,59 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/shl/{link_id}/file/{token}": {
+      "get": {
+        "tags": [
+          "SMART Health Links"
+        ],
+        "summary": "One document of a SMART Health Link (JWE, short-lived URL from the manifest)",
+        "operationId": "link_file_shl__link_id__file__token__get",
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Link Id"
+            }
+          },
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -12112,6 +13977,769 @@
           }
         ]
       }
+    },
+    "/v1/sandbox/access-requests": {
+      "get": {
+        "tags": [
+          "Sandbox"
+        ],
+        "summary": "Sandbox: access requests waiting for a simulated person",
+        "operationId": "list_simulated_v1_sandbox_access_requests_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "all"
+              ],
+              "type": "string",
+              "default": "pending",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/sandbox/access-requests/approve": {
+      "post": {
+        "tags": [
+          "Sandbox"
+        ],
+        "summary": "Sandbox: approve as the synthetic person",
+        "description": "The synthetic person approves: the next poll of /oauth/token returns tokens and `consent.granted` goes out.",
+        "operationId": "approve_simulated_v1_sandbox_access_requests_approve_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/sandbox/access-requests/deny": {
+      "post": {
+        "tags": [
+          "Sandbox"
+        ],
+        "summary": "Sandbox: refuse as the synthetic person",
+        "description": "The synthetic person refuses: the next poll of /oauth/token returns `access_denied`.",
+        "operationId": "deny_simulated_v1_sandbox_access_requests_deny_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/icd/10-to-11/{code}": {
+      "get": {
+        "tags": [
+          "ICD-10 to ICD-11"
+        ],
+        "summary": "Translate one ICD-10 code to ICD-11 (with an API key)",
+        "operationId": "convert_v1_icd_10_to_11__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "es",
+                "fr",
+                "ar",
+                "zh",
+                "ru",
+                "pt",
+                "cs",
+                "tr",
+                "uk",
+                "ro",
+                "de",
+                "it",
+                "pl",
+                "hu",
+                "sk",
+                "el",
+                "hi",
+                "ja",
+                "ko"
+              ],
+              "type": "string",
+              "default": "en",
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/icd/11/search": {
+      "get": {
+        "tags": [
+          "ICD-10 to ICD-11"
+        ],
+        "summary": "Search ICD-11 MMS by code or words, in the official translations",
+        "operationId": "search11_v1_icd_11_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "es",
+                "fr",
+                "ar",
+                "zh",
+                "ru",
+                "pt",
+                "cs",
+                "tr",
+                "uk",
+                "ro",
+                "de",
+                "it",
+                "pl",
+                "hu",
+                "sk",
+                "el",
+                "hi",
+                "ja",
+                "ko"
+              ],
+              "type": "string",
+              "default": "en",
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/icd/11/{code}": {
+      "get": {
+        "tags": [
+          "ICD-10 to ICD-11"
+        ],
+        "summary": "One ICD-11 MMS code: title in the official translations",
+        "operationId": "lookup11_v1_icd_11__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "es",
+                "fr",
+                "ar",
+                "zh",
+                "ru",
+                "pt",
+                "cs",
+                "tr",
+                "uk",
+                "ro",
+                "de",
+                "it",
+                "pl",
+                "hu",
+                "sk",
+                "el",
+                "hi",
+                "ja",
+                "ko"
+              ],
+              "type": "string",
+              "default": "en",
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Api-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "X-Anpheros-Acting-As",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-Acting-As"
+            }
+          },
+          {
+            "name": "X-Anpheros-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Anpheros-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or revoked credential (`WWW-Authenticate: Bearer`)."
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {
@@ -12184,6 +14812,18 @@
               }
             ],
             "title": "Requested Expiry"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
           }
         },
         "type": "object",
@@ -12942,6 +15582,83 @@
         "type": "object",
         "title": "EndpointPatch"
       },
+      "FindingResearchOut": {
+        "properties": {
+          "patient": {
+            "type": "string",
+            "title": "Patient"
+          },
+          "finding_key": {
+            "type": "string",
+            "title": "Finding Key"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "description": "False when the finding is not shown yet, its method is not matched to research, or the library holds nothing for its concepts yet"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "interpretation": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Interpretation"
+          },
+          "research": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research",
+            "description": "verdict (investigated | not_adequately_investigated), best_level, counts, missing, summary (cites [n]), records (each with citation and status), excluded (retracted / withdrawn, with their notice), curation (supports / contradicts only from human reviewers), notes, query (concept codes and fixed terms only), store_fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "finding_key",
+          "shown",
+          "available",
+          "interpretation"
+        ],
+        "title": "FindingResearchOut",
+        "description": "Published research on one stored finding, from the local research store only."
+      },
       "GrantView": {
         "properties": {
           "id": {
@@ -13125,7 +15842,7 @@
               }
             ],
             "title": "Uri",
-            "description": "ICD-11: the WHO entity URI in the MMS 2025-01 linearization"
+            "description": "ICD-11: the entity URI in the MMS 2025-01 linearization"
           },
           "url": {
             "anyOf": [
@@ -13137,7 +15854,31 @@
               }
             ],
             "title": "Url",
-            "description": "ICD-11: the entity in the WHO ICD-11 browser"
+            "description": "ICD-11: the entity in the ICD-11 browser"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "ICD-11: 'anpheros' — the link from the Anpheros concept to this code is Anpheros' own work, not part of the classifications"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "ICD-11: set when the official ICD-10 to ICD-11 mapping table gives another code"
           }
         },
         "type": "object",
@@ -13828,6 +16569,18 @@
               }
             ],
             "title": "Embeddedlengthmax"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
           }
         },
         "type": "object",
@@ -13849,6 +16602,17 @@
           "display": {
             "type": "string",
             "title": "Display"
+          },
+          "substance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Substance"
           },
           "code": {
             "anyOf": [
@@ -14358,6 +17122,47 @@
         ],
         "title": "PatternCompareOut"
       },
+      "PatternEventOut": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "appeared",
+              "supported",
+              "unsupported",
+              "gone"
+            ],
+            "title": "Event"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "dirty",
+              "reconcile",
+              "upgrade",
+              "manual"
+            ],
+            "title": "Trigger"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "at",
+          "engine_version",
+          "trigger"
+        ],
+        "title": "PatternEventOut",
+        "description": "Un eveniment din istoricul unei constatări stocate. Fără forța statistică (decizia 08)."
+      },
       "PatternEvidencePage": {
         "properties": {
           "data": {
@@ -14390,6 +17195,45 @@
           "total"
         ],
         "title": "PatternEvidencePage"
+      },
+      "PatternFeedbackOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "finding_key": {
+            "type": "string",
+            "title": "Finding Key"
+          },
+          "response": {
+            "type": "string",
+            "title": "Response"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "finding_key",
+          "response",
+          "created_at"
+        ],
+        "title": "PatternFeedbackOut"
       },
       "PatternFinding": {
         "properties": {
@@ -14431,16 +17275,6 @@
               "validated_prediction"
             ],
             "title": "Epistemic Status"
-          },
-          "strength": {
-            "type": "string",
-            "enum": [
-              "strong",
-              "moderate",
-              "weak",
-              "not_tested"
-            ],
-            "title": "Strength"
           },
           "statistically_supported": {
             "type": "boolean",
@@ -14531,7 +17365,8 @@
           "method": {
             "additionalProperties": true,
             "type": "object",
-            "title": "Method"
+            "title": "Method",
+            "description": "name, version, parameters, plus maturity, patient_facing and notify from the method registry (GET /v1/patterns/methods)"
           },
           "engine_version": {
             "type": "string",
@@ -14554,6 +17389,43 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Review"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "Five separate axes, no single score: data_quality {level, coverage, regularity, sources, excluded, local_time_share}, statistical {q, effect_vs_threshold}, extraction {level, share_manual, share_device, share_import_or_document, share_clinician}, generalizability, research {level, references}. Absent on findings stored before engine 0.6.0"
+          },
+          "disclosure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure",
+            "description": "The standard disclosure to show with the finding when its method is patient-facing; null otherwise"
+          },
+          "shown_only_if_supported": {
+            "type": "boolean",
+            "title": "Shown Only If Supported",
+            "description": "True for the subtypes that pick what they name among many tries (step_change, day_of_week, time_of_day, month_of_year): show such a finding to a person only when statistically_supported is true",
+            "default": false
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown",
+            "description": "Computed now, from a single look: true only when the stored finding with the same key (/patterns/current) is shown under the display rule with the same method version. Show a live finding to the person only when shown and method.patient_facing are both true",
+            "default": false
           }
         },
         "additionalProperties": true,
@@ -14563,7 +17435,6 @@
           "patient",
           "type",
           "epistemic_status",
-          "strength",
           "statistically_supported",
           "summary_code",
           "summary_text",
@@ -14582,6 +17453,299 @@
         ],
         "title": "PatternFinding",
         "description": "O constatare: ce arată dosarul pe o perioadă, cu datele suport, metoda și limitările ei.\nNu e diagnostic; o asociere nu e o cauză; doar `statistically_supported = true` are susținere statistică."
+      },
+      "PatternHistory": {
+        "properties": {
+          "patient": {
+            "type": "string",
+            "title": "Patient"
+          },
+          "finding_key": {
+            "type": "string",
+            "title": "Finding Key"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "current",
+              "gone"
+            ],
+            "title": "Status"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PatternEventOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "finding_key",
+          "status",
+          "data"
+        ],
+        "title": "PatternHistory"
+      },
+      "PatternMethod": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "finding_type": {
+            "type": "string",
+            "title": "Finding Type"
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtype"
+          },
+          "maturity": {
+            "type": "string",
+            "enum": [
+              "experimental",
+              "internally_validated",
+              "clinically_reviewed",
+              "production_approved"
+            ],
+            "title": "Maturity"
+          },
+          "patient_facing": {
+            "type": "boolean",
+            "title": "Patient Facing"
+          },
+          "notify": {
+            "type": "boolean",
+            "title": "Notify"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "minimums": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Minimums"
+          },
+          "missing_data": {
+            "type": "string",
+            "title": "Missing Data"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "threshold_source": {
+            "type": "string",
+            "title": "Threshold Source"
+          },
+          "fp_risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fp Risks"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          },
+          "complexity": {
+            "type": "string",
+            "title": "Complexity"
+          },
+          "limitations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "disclosure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "finding_type",
+          "maturity",
+          "patient_facing",
+          "notify",
+          "inputs",
+          "minimums",
+          "missing_data",
+          "assumptions",
+          "threshold_source",
+          "fp_risks",
+          "complexity",
+          "limitations"
+        ],
+        "title": "PatternMethod",
+        "description": "O metodă din registrul motorului (HIE §5)."
+      },
+      "PatternMethods": {
+        "properties": {
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PatternMethod"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "maturities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Maturities"
+          },
+          "disclosure": {
+            "type": "string",
+            "title": "Disclosure"
+          },
+          "confidence_rules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Confidence Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine_version",
+          "data",
+          "maturities",
+          "disclosure",
+          "confidence_rules"
+        ],
+        "title": "PatternMethods"
+      },
+      "PatternNextStep": {
+        "properties": {
+          "variable": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Variable"
+          },
+          "need": {
+            "type": "string",
+            "enum": [
+              "days",
+              "events",
+              "episodes",
+              "nights"
+            ],
+            "title": "Need"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing",
+            "description": "Fewest entries (or events) that would unlock the test"
+          },
+          "within_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within Days",
+            "description": "Soonest, in days after the end of the run; null for events, episodes and nights, which depend on what happens"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "entry": {
+            "type": "string",
+            "enum": [
+              "variable",
+              "any"
+            ],
+            "title": "Entry",
+            "description": "`variable`: days with a value of this variable; `any`: days with any entry by the person",
+            "default": "variable"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "patient_facing": {
+            "type": "boolean",
+            "title": "Patient Facing",
+            "description": "Whether the method this step unlocks is patient-facing in the current registry; show the step to a person only when true",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "variable",
+          "need",
+          "missing",
+          "method",
+          "type"
+        ],
+        "title": "PatternNextStep",
+        "description": "Ce ar debloca un test care nu s-a putut face din lipsă de date (HIE §5)."
       },
       "PatternNotComputed": {
         "properties": {
@@ -14610,6 +17774,16 @@
             "type": "string",
             "title": "Detail",
             "default": ""
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatternNextStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -14672,6 +17846,14 @@
             },
             "type": "array",
             "title": "Not Computed"
+          },
+          "next_steps": {
+            "items": {
+              "$ref": "#/components/schemas/PatternNextStep"
+            },
+            "type": "array",
+            "title": "Next Steps",
+            "description": "What would unlock the tests that could not run, fewest entries first"
           },
           "omitted": {
             "items": {
@@ -14845,6 +18027,413 @@
         "type": "object",
         "title": "ReferenceRange"
       },
+      "ResearchRecordOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "identifiers": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Identifiers"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "authors": {
+            "items": {},
+            "type": "array",
+            "title": "Authors"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "citation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Citation"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "abstract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstract"
+          },
+          "evidence": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Evidence"
+          },
+          "studied": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Studied"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResearchStatus"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "ingested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingested At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "population": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Population",
+            "description": "Record detail only"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size"
+          },
+          "sample_size_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size Type"
+          },
+          "design_detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design Detail"
+          },
+          "methodology": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology"
+          },
+          "outcomes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomes"
+          },
+          "source_limitations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Limitations"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
+          "concepts": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concepts"
+          },
+          "status_history": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "identifiers",
+          "title",
+          "authors",
+          "url",
+          "citation",
+          "licence",
+          "evidence",
+          "studied",
+          "status",
+          "source"
+        ],
+        "title": "ResearchRecordOut",
+        "description": "A research record from the shared store: identifiers, citation, licence, evidence class and status. `abstract`\nonly where the source's licence allows reuse; other fields as the sources give them in structured form."
+      },
+      "ResearchRecordPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchRecordOut"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "note": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Note"
+          },
+          "evidence_classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Classes"
+          },
+          "statuses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Statuses"
+          },
+          "left_out_by_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Out By Status",
+            "description": "With exclude_status: how many records those statuses left out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "total",
+          "note",
+          "evidence_classes",
+          "statuses"
+        ],
+        "title": "ResearchRecordPage"
+      },
+      "ResearchStatus": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "active",
+              "corrected",
+              "expression_of_concern",
+              "superseded",
+              "withdrawn",
+              "retracted"
+            ],
+            "title": "Value"
+          },
+          "notice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Id"
+          },
+          "notice_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Source"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "counted_in_assessments": {
+            "type": "boolean",
+            "title": "Counted In Assessments"
+          },
+          "text": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Text"
+          },
+          "last_verified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified At"
+          },
+          "last_verification_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verification Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "counted_in_assessments",
+          "text"
+        ],
+        "title": "ResearchStatus"
+      },
       "SearchHit": {
         "properties": {
           "concept_id": {
@@ -15014,6 +18603,432 @@
         ],
         "title": "SeriesOut"
       },
+      "SimulatedDecision": {
+        "properties": {
+          "auth_req_id": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Auth Req Id",
+            "description": "The `auth_req_id` that /oauth/bc-authorize returned."
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "description": "How long the simulated person allows access (approve only).",
+            "default": 90
+          }
+        },
+        "type": "object",
+        "required": [
+          "auth_req_id"
+        ],
+        "title": "SimulatedDecision"
+      },
+      "StoredPatternFinding": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "patient": {
+            "type": "string",
+            "title": "Patient"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trend",
+              "baseline_deviation",
+              "recurrence",
+              "association",
+              "convergence"
+            ],
+            "title": "Type"
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtype"
+          },
+          "epistemic_status": {
+            "type": "string",
+            "enum": [
+              "descriptive_observation",
+              "statistical_association",
+              "validated_prediction"
+            ],
+            "title": "Epistemic Status"
+          },
+          "statistically_supported": {
+            "type": "boolean",
+            "title": "Statistically Supported"
+          },
+          "summary_code": {
+            "type": "string",
+            "title": "Summary Code"
+          },
+          "summary_text": {
+            "type": "string",
+            "title": "Summary Text"
+          },
+          "variables": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "window": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Window"
+          },
+          "comparison_window": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison Window"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          },
+          "statistics": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistics"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "evidence": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "evidence_total": {
+            "type": "integer",
+            "title": "Evidence Total"
+          },
+          "limitations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "method": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Method",
+            "description": "name, version, parameters, plus maturity, patient_facing and notify from the method registry (GET /v1/patterns/methods)"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "title": "Input Fingerprint"
+          },
+          "config_fingerprint": {
+            "type": "string",
+            "title": "Config Fingerprint"
+          },
+          "safety": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Safety"
+          },
+          "review": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Review"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "Five separate axes, no single score: data_quality {level, coverage, regularity, sources, excluded, local_time_share}, statistical {q, effect_vs_threshold}, extraction {level, share_manual, share_device, share_import_or_document, share_clinician}, generalizability, research {level, references}. Absent on findings stored before engine 0.6.0"
+          },
+          "disclosure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure",
+            "description": "The standard disclosure to show with the finding when its method is patient-facing; null otherwise"
+          },
+          "shown_only_if_supported": {
+            "type": "boolean",
+            "title": "Shown Only If Supported",
+            "description": "True for the subtypes that pick what they name among many tries (step_change, day_of_week, time_of_day, month_of_year): show such a finding to a person only when statistically_supported is true",
+            "default": false
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown",
+            "description": "The display rule (`display_rule`): the finding stayed statistically supported long enough to be shown and has not yet stayed unsupported long enough to be hidden. Show it to the person only when shown and method.patient_facing are both true",
+            "default": false
+          },
+          "finding_key": {
+            "type": "string",
+            "title": "Finding Key",
+            "description": "Stable key of this finding for your project and patient (fk_…): it stays the same when new readings arrive, while `id` changes with the data"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "current",
+              "gone"
+            ],
+            "title": "Status"
+          },
+          "first_seen_at": {
+            "type": "string",
+            "title": "First Seen At"
+          },
+          "last_changed_at": {
+            "type": "string",
+            "title": "Last Changed At"
+          },
+          "became_supported_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Became Supported At"
+          },
+          "shown_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Since",
+            "description": "Last day of the window of the run that made it shown"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PatternEventOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events",
+            "description": "With include=events"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "patient",
+          "type",
+          "epistemic_status",
+          "statistically_supported",
+          "summary_code",
+          "summary_text",
+          "variables",
+          "window",
+          "result",
+          "evidence",
+          "evidence_total",
+          "limitations",
+          "method",
+          "engine_version",
+          "input_fingerprint",
+          "config_fingerprint",
+          "safety",
+          "review",
+          "finding_key",
+          "status",
+          "first_seen_at",
+          "last_changed_at"
+        ],
+        "title": "StoredPatternFinding"
+      },
+      "StoredPatterns": {
+        "properties": {
+          "patient": {
+            "type": "string",
+            "title": "Patient"
+          },
+          "consent": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Consent"
+          },
+          "last_run": {
+            "$ref": "#/components/schemas/StoredPatternsRun"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of",
+            "description": "Last day of the analysed window (the person's local day when the record says it)"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "description": "True once the person's local date has passed `as_of`; a refresh is due"
+          },
+          "refresh": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Refresh",
+            "description": "Whether a new run is queued (`queued`) and the queue state (`pending`, `failed` or null)"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/StoredPatternFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "next_steps": {
+            "items": {
+              "$ref": "#/components/schemas/PatternNextStep"
+            },
+            "type": "array",
+            "title": "Next Steps",
+            "description": "From the last run, fewest entries first; empty for runs before engine 0.6.0"
+          },
+          "display_rule": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Display Rule",
+            "description": "The rule behind `shown`: version, tick_days, show_after_days, hide_after_days and a text"
+          },
+          "interpretation_guidance": {
+            "type": "string",
+            "title": "Interpretation Guidance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "consent",
+          "last_run",
+          "as_of",
+          "stale",
+          "refresh",
+          "findings",
+          "interpretation_guidance"
+        ],
+        "title": "StoredPatterns"
+      },
+      "StoredPatternsRun": {
+        "properties": {
+          "finished_at": {
+            "type": "string",
+            "title": "Finished At"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "window": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Window"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "Trigger"
+          },
+          "tests_in_run": {
+            "type": "integer",
+            "title": "Tests In Run"
+          },
+          "findings_total": {
+            "type": "integer",
+            "title": "Findings Total"
+          },
+          "supported_total": {
+            "type": "integer",
+            "title": "Supported Total"
+          },
+          "not_computed_total": {
+            "type": "integer",
+            "title": "Not Computed Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished_at",
+          "engine_version",
+          "window",
+          "trigger",
+          "tests_in_run",
+          "findings_total",
+          "supported_total",
+          "not_computed_total"
+        ],
+        "title": "StoredPatternsRun"
+      },
       "SymptomAssociation": {
         "properties": {
           "relation": {
@@ -15102,7 +19117,7 @@
           "display": {
             "type": "string",
             "title": "Display",
-            "description": "WHO title of the ICD-11 block"
+            "description": "Official ICD-11 title of the block"
           },
           "icd11_block": {
             "type": "string",
@@ -15272,7 +19287,7 @@
               }
             ],
             "title": "Display",
-            "description": "WHO ICD-10 Version 2019 title of the code"
+            "description": "ICD-10 (Version:2019) title of the code, in English"
           },
           "equivalence": {
             "type": "string",
@@ -15308,7 +19323,7 @@
               }
             ],
             "title": "Display",
-            "description": "WHO ICD-11 MMS title of the code"
+            "description": "Official ICD-11 MMS title of the code"
           },
           "equivalence": {
             "type": "string",
@@ -15342,7 +19357,7 @@
           "review": {
             "type": "string",
             "title": "Review",
-            "description": "source (official WHO title) | in_use (used by Anpheros Daily, not clinically reviewed) | ai_reviewed (machine translation reviewed with AI assistance against the WHO titles)"
+            "description": "source (official ICD title) | in_use (used by Anpheros Daily, not clinically reviewed) | ai_reviewed (Anpheros everyday name, machine translated and reviewed with AI assistance)"
           }
         },
         "type": "object",
